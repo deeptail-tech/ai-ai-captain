@@ -51,11 +51,13 @@ export default async function handler(req, res) {
     return send(res, 200, { mode: 'scripted', listing: SAMPLE, ...(m ? {} : { note: 'No image received — showing the sample listing.' }) });
   }
   try {
-    const r = await callClaude({
+    const started = Date.now();
+    const ask = (timeoutMs) => callClaude({
       system: SYSTEM,
-      max_tokens: 2000,
-      timeoutMs: 40000,
+      max_tokens: 3000,
+      timeoutMs,
       tools: [LISTING_TOOL],
+      tool_choice: { type: 'tool', name: LISTING_TOOL.name }, // always answer with the structured listing
       messages: [{
         role: 'user',
         content: [
@@ -64,13 +66,16 @@ export default async function handler(req, res) {
         ],
       }],
     });
-    const tu = r.content.find((b) => b.type === 'tool_use');
-    let listing = tu?.input;
-    if (!listing) {
+    const extract = (r) => {
+      const tu = r.content.find((b) => b.type === 'tool_use');
+      if (tu?.input && r.stop_reason !== 'max_tokens') return tu.input;
       const txt = r.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
-      const j = txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1);
-      try { listing = JSON.parse(j); } catch { throw new Error('No listing returned'); }
-    }
+      try { return JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1)); } catch { return null; }
+    };
+    let listing = extract(await ask(35000));
+    // One retry if the first answer was unusable and there is still time in the 60 s function budget.
+    if (!listing && Date.now() - started < 22000) listing = extract(await ask(30000));
+    if (!listing) throw new Error('No listing returned');
     return send(res, 200, { mode: 'live', model: MODEL, listing: { ...SAMPLE_SHAPE, ...listing } });
   } catch (e) {
     return send(res, 200, { mode: 'scripted', listing: SAMPLE, warning: `Live AI unavailable (${e.message.slice(0, 120)}). Showing the sample listing.` });

@@ -54,7 +54,7 @@ export default async function handler(req, res) {
     const started = Date.now();
     const ask = (timeoutMs) => callClaude({
       system: SYSTEM,
-      max_tokens: 3000,
+      max_tokens: 8000, // three languages + specs: 2000 was cutting real-photo listings short
       timeoutMs,
       tools: [LISTING_TOOL],
       messages: [{
@@ -71,10 +71,11 @@ export default async function handler(req, res) {
       const txt = r.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
       try { return JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1)); } catch { return null; }
     };
-    let listing = extract(await ask(35000));
+    let last = await ask(95000);
+    let listing = extract(last);
     // One retry if the first answer was unusable and there is still time in the 60 s function budget.
-    if (!listing && Date.now() - started < 22000) listing = extract(await ask(30000));
-    if (!listing) throw new Error('No listing returned');
+    if (!listing && Date.now() - started < 35000) { last = await ask(75000); listing = extract(last); }
+    if (!listing) { console.error('listing failed', last.stop_reason, JSON.stringify(last.content).slice(0, 500)); throw new Error(`No listing returned, stop: ${last.stop_reason}`); }
     return send(res, 200, { mode: 'live', model: MODEL, listing: { ...SAMPLE_SHAPE, ...listing } });
   } catch (e) {
     return send(res, 200, { mode: 'scripted', listing: SAMPLE, warning: `Live AI unavailable (${e.message.slice(0, 120)}). Showing the sample listing.` });

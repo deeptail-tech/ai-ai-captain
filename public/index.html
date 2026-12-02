@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI AI captain! — marine supplies, seriously silly</title>
+<meta name="description" content="A demo of a 2027 AI-native chandlery by Deep Tail Tech. Fictional store — no real orders.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛵</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0A0A0A; --navy-2:#262626; --sea:#2b6f99; --sea-l:#CAEDFF; --coral:#0A0A0A; --coral-d:#b0306f;
+  --sand:#FAF9F6; --paper:#FFFFFF; --ink:#0A0A0A; --muted:#4B5563; --line:#E7E4DE; --ok:#1d7a52; --warn:#9a6a00;
+  --sky:#CAEDFF; --pink:#FFC7EA; --butter:#FBF0B2; --mint:#CDEFD8; --lilac:#E4E0FF;
+  --r:20px; --shadow:0 18px 40px -22px rgba(10,10,10,.28);
+  --font:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);color:var(--ink);background:var(--sand) radial-gradient(900px 500px at 8% -5%,rgba(202,237,255,.7),transparent 60%) no-repeat,radial-gradient(800px 480px at 95% 0%,rgba(255,199,234,.45),transparent 60%) no-repeat;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+input,textarea{font:inherit}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:30;background:rgba(250,249,246,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;letter-spacing:-.4px;text-decoration:none;white-space:nowrap}
+.logo .boat{font-size:26px;display:inline-block;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-4deg)}}
+.logo small{display:block;font-size:11px;font-weight:400;color:var(--muted);letter-spacing:0}
+.views{display:flex;gap:4px;background:rgba(10,10,10,.05);padding:4px;border-radius:999px;margin-left:auto}
+.views button{border:0;background:transparent;color:var(--ink);padding:8px 14px;border-radius:999px;font-weight:500;font-size:14px;opacity:.7;white-space:nowrap}
+.views button.on{background:var(--ink);color:#fff;opacity:1}
+.mode{font-size:12px;font-weight:500;padding:6px 10px;border-radius:999px;background:rgba(10,10,10,.05);white-space:nowrap}
+.mode.live{background:var(--mint);color:var(--ok)}
+.cartbtn{position:relative;border:0;background:var(--ink);color:#fff;font-weight:500;padding:9px 14px;border-radius:999px}
+.cartbtn .n{position:absolute;top:-6px;right:-6px;background:var(--butter);color:var(--ink);font-size:12px;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 4px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.demo-strip{background:var(--butter);color:var(--ink);text-align:center;font-size:12px;font-weight:500;padding:5px 10px}
+
+/* ---------- views ---------- */
+.view{display:none}
+.view.on{display:block}
+
+/* ---------- shop ---------- */
+.hero{color:var(--ink);padding:56px 0 8px}
+.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:end}
+.hero h1{font-size:clamp(34px,5vw,60px);line-height:1;margin:0 0 14px;letter-spacing:-2px;font-weight:600}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 58%,var(--butter) 58%);padding:0 .1em}
+.hero p{margin:0 0 24px;color:var(--muted);font-size:18px;max-width:520px}
+.askbar{display:flex;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:var(--shadow);max-width:620px}
+.askbar input{flex:1;border:0;outline:0;padding:10px 14px;border-radius:999px;color:var(--ink);font-size:16px;min-width:0}
+.askbar button{border:0;background:var(--ink);color:#fff;font-weight:500;padding:10px 18px;border-radius:999px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 26px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.7);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:400}
+.chip:hover{background:var(--sky);border-color:var(--sky)}
+.squid-card{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 18px;box-shadow:var(--shadow);position:relative}
+.squid-card .face{font-size:64px;line-height:1;position:absolute;top:-38px;right:18px;animation:bob 2.6s ease-in-out infinite}
+.squid-card h3{margin:0 0 6px;font-size:18px}
+.squid-card p{margin:0;color:var(--muted);font-size:14.5px}
+.squid-card .tiny{font-size:12px;margin-top:10px;color:var(--muted)}
+.catbar{display:flex;gap:8px;flex-wrap:wrap;padding:22px 0 6px}
+.cat{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;font-weight:500;font-size:14px;color:var(--ink)}
+.cat.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;padding:14px 0 60px}
+.card{background:var(--paper);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .15s, box-shadow .15s;cursor:pointer}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.tile{aspect-ratio:4/3;display:grid;place-items:center;font-size:64px;position:relative}
+.tile.safety{background:var(--pink)}
+.tile.navigation{background:var(--sky)}
+.tile.power{background:var(--butter)}
+.tile.maintenance{background:var(--lilac)}
+.tile.fun{background:var(--mint)}
+.badge{position:absolute;top:10px;left:10px;font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px;background:var(--coral);color:#fff}
+.badge.new{background:var(--navy)}
+.badge.r{left:auto;right:10px;background:#fff;color:var(--ink)}
+.card .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.brand{font-size:11px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.6px}
+.card h4{margin:0;font-size:15px;line-height:1.25;font-weight:500}
+.price{display:flex;align-items:baseline;gap:8px;margin-top:auto;padding-top:8px}
+.price b{font-size:18px;font-weight:600}
+.price s{color:var(--muted);font-size:13px}
+.stock{font-size:12px;font-weight:700}
+.stock.low{color:var(--warn)} .stock.out{color:var(--coral-d)} .stock.ok{color:var(--ok)}
+.add{border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:8px;font-weight:500;margin-top:8px}
+.add:hover{background:var(--ink);color:#fff}
+.add:disabled{border-color:var(--line);color:var(--muted);background:transparent;cursor:not-allowed}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+
+/* ---------- chat ---------- */
+.chat{position:fixed;right:20px;bottom:20px;width:min(430px,calc(100vw - 24px));height:min(680px,calc(100vh - 110px));background:var(--paper);border-radius:22px;box-shadow:0 30px 80px -20px rgba(11,37,69,.5);display:flex;flex-direction:column;z-index:40;transform:translateY(20px) scale(.98);opacity:0;pointer-events:none;transition:.2s}
+.chat.open{transform:none;opacity:1;pointer-events:auto}
+.chat-h{background:var(--navy);color:#fff;border-radius:22px 22px 0 0;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.chat-h .face{font-size:34px}
+.chat-h b{display:block;font-size:16px}
+.chat-h small{opacity:.75;font-size:12px}
+.chat-h .x{margin-left:auto;border:0;background:rgba(255,255,255,.12);color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px}
+.ai-note{font-size:11.5px;background:var(--sky);color:var(--ink);padding:6px 14px;font-weight:400}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:10px 13px;border-radius:16px;font-size:14.5px;white-space:pre-wrap}
+.m.u{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:4px}
+.m.a{align-self:flex-start;background:#F2F0EB;border-bottom-left-radius:4px}
+.m.a .warn{display:block;font-size:11.5px;color:var(--coral-d);margin-top:6px}
+.typing span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin-right:3px;animation:t 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes t{50%{opacity:.25;transform:translateY(-3px)}}
+.mini{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 10px;cursor:pointer;align-self:stretch}
+.mini .e{font-size:28px;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;flex:none}
+.mini .t{flex:1;min-width:0}
+.mini .t b{display:block;font-size:13.5px;line-height:1.2}
+.mini .t small{color:var(--muted);font-size:12px}
+.mini .p{font-weight:600;font-size:14px;white-space:nowrap}
+.mini button{border:0;background:var(--coral);color:#fff;border-radius:10px;padding:6px 9px;font-weight:600;font-size:12px}
+.proposal{align-self:stretch;background:#fff;border:2px solid var(--navy);border-radius:16px;padding:12px 14px}
+.proposal h5{margin:0 0 8px;font-size:15px}
+.proposal .ln{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.proposal .ln span:first-child{min-width:0}
+.proposal .tot{display:flex;justify-content:space-between;font-weight:600;font-size:17px;margin-top:8px}
+.proposal .src{font-size:11px;color:var(--ok);font-weight:700;margin-top:2px}
+.proposal .prob{font-size:12px;color:var(--coral-d);margin-top:4px}
+.proposal button{width:100%;margin-top:10px;border:0;background:var(--coral);color:#fff;font-weight:600;border-radius:12px;padding:10px}
+.trace{align-self:stretch;font-size:12px}
+.trace summary{cursor:pointer;color:var(--sea);font-weight:600;list-style:none}
+.trace summary::before{content:"⚙️ "}
+.trace ol{margin:6px 0 0;padding-left:20px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.trace li{margin-bottom:4px;word-break:break-word}
+.trace li b{color:var(--navy)}
+.sugs{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
+.sug{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font-size:12.5px;font-weight:600;color:var(--navy)}
+.chat-f{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.chat-f input{flex:1;border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;outline:0;min-width:0;font-size:15px}
+.chat-f input:focus{border-color:var(--sea)}
+.chat-f button{border:0;background:var(--navy);color:#fff;border-radius:14px;padding:0 16px;font-weight:600}
+.fab{position:fixed;right:20px;bottom:20px;z-index:35;border:0;background:var(--ink);color:#fff;border-radius:999px;padding:12px 18px 12px 12px;font-weight:500;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow);font-size:15px}
+.fab span{font-size:28px;line-height:1}
+
+/* ---------- modal / drawer ---------- */
+.scrim{position:fixed;inset:0;background:rgba(10,10,10,.35);backdrop-filter:blur(3px);z-index:50;display:none}
+.scrim.on{display:block}
+.modal{position:fixed;z-index:55;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;background:var(--paper);border-radius:24px;display:none;box-shadow:0 40px 100px -30px rgba(0,0,0,.5)}
+.modal.on{display:block}
+.pd{display:grid;grid-template-columns:1fr 1.2fr}
+.pd .tile{aspect-ratio:auto;height:100%;min-height:280px;font-size:110px}
+.pd .info{padding:24px}
+.pd h2{margin:4px 0 4px;font-size:24px;line-height:1.15}
+.pd .el{color:var(--muted);font-size:14px;margin:0 0 10px}
+.specs{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0}
+.specs td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.specs td:first-child{color:var(--muted);width:42%;padding-right:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:11px 18px;font-weight:500;background:var(--ink);color:#fff}
+.btn.c{background:var(--coral)}
+.btn.g{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.close{position:absolute;top:12px;right:12px;border:0;background:#fff;border-radius:50%;width:36px;height:36px;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.15);z-index:2}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:var(--paper);z-index:56;transform:translateX(100%);transition:.25s;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer h3{margin:0;padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.drawer .items{flex:1;overflow:auto;padding:10px 20px}
+.cl{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cl .e{font-size:28px}
+.cl .t{flex:1;font-size:14px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:600}
+.drawer .foot{padding:16px 20px;border-top:1px solid var(--line)}
+.sum{display:flex;justify-content:space-between;font-weight:600;font-size:18px;margin-bottom:6px}
+.note{font-size:12.5px;color:var(--muted)}
+
+/* ---------- checkout ---------- */
+.checkout{max-width:760px;margin:30px auto 80px;background:var(--paper);border-radius:24px;padding:28px;border:1px solid var(--line)}
+.agent-banner{background:var(--navy);color:#fff;border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;margin-bottom:18px}
+.agent-banner span{font-size:30px}
+
+/* ---------- back office ---------- */
+.bo-head{color:var(--ink);padding:48px 0 12px}
+.bo-head h2{margin:0 0 8px;font-size:clamp(28px,3.6vw,44px);letter-spacing:-1.4px;font-weight:600}
+.bo-head p{margin:0;color:var(--muted);font-size:17px}
+.vs{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.vs div{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13.5px;color:var(--muted)}
+.vs b{color:var(--ink);font-weight:600;margin-right:6px}
+.vs .new{background:var(--mint);border-color:var(--mint)}
+.bo{display:grid;grid-template-columns:360px 1fr;gap:20px;padding:22px 0 80px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.drop{border:1.5px dashed #cfcac0;border-radius:16px;min-height:240px;display:grid;place-items:center;text-align:center;padding:16px;cursor:pointer;position:relative;overflow:hidden;background:#fff}
+.drop.over{border-color:var(--sea);background:var(--sea-l)}
+.drop img{max-width:100%;max-height:300px;border-radius:10px;display:block}
+.drop .big{font-size:44px}
+.panel label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:14px 0 6px}
+.panel textarea,.panel input[type=text],.panel input[type=number]{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;outline:0;background:#fff}
+.gen{width:100%;margin-top:14px;padding:14px;font-size:16px}
+.loading{display:none;text-align:center;padding:60px 20px;color:var(--muted)}
+.loading.on{display:block}
+.loading .face{font-size:60px;display:inline-block;animation:spin 1.6s ease-in-out infinite}
+@keyframes spin{50%{transform:rotate(-14deg) scale(1.08)}}
+.result{display:none}
+.result.on{display:block}
+.res-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.res-top .e{font-size:44px;background:#fff;border-radius:14px;width:64px;height:64px;display:grid;place-items:center;border:1px solid var(--line)}
+.timer{margin-left:auto;background:var(--mint);color:var(--ok);font-weight:600;border-radius:999px;padding:6px 12px;font-size:13px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;font-weight:600}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.langbox h3{margin:0 0 6px;font-size:20px}
+.langbox p{margin:0;font-size:14.5px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.src{font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:6px;margin-left:6px;vertical-align:1px}
+.src.visible{background:#dff6ea;color:var(--ok)} .src.inferred{background:#fff3cc;color:#8a6500}
+.serp{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-family:Arial,sans-serif}
+.serp .u{font-size:12px;color:#4d5156}
+.serp .h{color:#1a0dab;font-size:18px;margin:2px 0}
+.serp .d{color:#4d5156;font-size:13px}
+.qs{background:var(--butter);border:0;border-radius:14px;padding:12px 14px}
+.qs h4{margin:0 0 6px;font-size:14px}
+.qs ul{margin:0;padding-left:18px;font-size:13.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{background:var(--sky);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700}
+.h4{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:0 0 8px}
+.publish{display:flex;gap:10px;align-items:end;margin-top:18px;background:#fff;border:2px solid var(--navy);border-radius:16px;padding:14px;flex-wrap:wrap}
+.publish > div{flex:1;min-width:140px}
+.publish label{margin-top:0}
+
+/* ---------- agent ---------- */
+.ag-head{color:var(--ink);padding:48px 0 12px}
+.ag-head h2{margin:0 0 8px;font-size:clamp(28px,3.6vw,44px);letter-spacing:-1.4px;line-height:1.05;font-weight:600}
+.ag-head p{margin:0;color:var(--muted);max-width:640px;font-size:17px}
+.ag{display:grid;grid-template-columns:1.25fr .75fr;gap:20px;padding:22px 0 80px;align-items:start}
+.term{background:#0A0A0A;color:#d7e3ee;border-radius:20px;padding:16px;font-family:var(--mono);font-size:12.5px;min-height:460px;box-shadow:var(--shadow)}
+.term .bar{display:flex;gap:6px;margin-bottom:12px;align-items:center}
+.term .bar i{width:11px;height:11px;border-radius:50%;background:#ff5f56;display:inline-block}
+.term .bar i:nth-child(2){background:#ffbd2e}.term .bar i:nth-child(3){background:#27c93f}
+.term .bar span{margin-left:8px;color:#7d93a8}
+.prompt{background:#1a1a1a;border-radius:12px;padding:12px;margin-bottom:12px;font-family:var(--font);font-size:14.5px;color:#fff}
+.prompt small{display:block;color:#7d93a8;font-size:11.5px;margin-bottom:4px;font-family:var(--mono)}
+.step{border-left:3px solid #333;padding:6px 0 6px 12px;margin:8px 0;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}}
+.step .k{color:#7ff0c3}
+.step .say{color:#fff;font-family:var(--font);font-size:14px}
+.step pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;color:#9fb3c8;max-height:140px;overflow:auto;background:#141414;padding:8px;border-radius:8px}
+.final{background:#1a1a1a;border-radius:12px;padding:12px;margin-top:12px;font-family:var(--font);font-size:14.5px;color:#fff;animation:fade .3s}
+.final a{color:#7ff0c3;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stats div{background:#1a1a1a;border-radius:12px;padding:10px;text-align:center;font-family:var(--font)}
+.stats b{display:block;font-size:22px;color:#fff}
+.stats small{color:#7d93a8;font-size:11.5px}
+.side h3{margin:0 0 8px}
+.side ol{padding-left:20px;margin:8px 0;font-size:14px}
+.side li{margin-bottom:6px}
+.copy{display:flex;gap:6px;margin:8px 0}
+.copy code{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;font-size:12.5px;overflow:auto;white-space:nowrap}
+.copy button{border:0;background:var(--ink);color:#fff;border-radius:999px;padding:0 12px;font-weight:600}
+.side .panel+.panel{margin-top:14px}
+.links a{display:block;font-size:13.5px;font-weight:700;color:var(--sea);margin:4px 0}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;z-index:80;opacity:0;transition:.25s;pointer-events:none;max-width:calc(100vw - 30px);text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:900px){
+  .hero-grid,.bo,.ag,.cols,.pd{grid-template-columns:1fr}
+  .squid-card{display:none}
+  .views button{padding:7px 10px;font-size:13px}
+  .logo small,.mode{display:none}
+  .pd .tile{min-height:180px}
+}
+@media (max-width:560px){
+  .logo span.name{display:none}
+  .top .wrap{gap:6px;padding:0 10px}
+  .views button{padding:6px 8px;font-size:12px}
+  .cartbtn{padding:7px 10px;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#shop"><span class="boat">🦑</span><span class="name">AI AI captain!<small>marine supplies, seriously silly</small></span></a>
+    <nav class="views" id="views">
+      <button data-v="shop" class="on">🛒 Shop</button>
+      <button data-v="backoffice">📸 Back office</button>
+      <button data-v="agent">🤖 Agents</button>
+    </nav>
+    <span class="mode" id="mode">…</span>
+    <button class="cartbtn" id="cartBtn">Cart <span class="n" id="cartN">0</span></button>
+  </div>
+</header>
+<div class="demo-strip">A Deep Tail Tech demo · fictional shop · no real orders</div>
+
+<!-- ================= SHOP ================= -->
+<main class="view on" id="v-shop">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Everything that <em>floats.</em></h1>
+        <p>Marine gear for Greek waters. Tell the squid what you need.</p>
+        <form class="askbar" id="heroAsk">
+          <input id="heroQ" placeholder="e.g. 6m RIB, Cyclades in August — what safety kit do I need?" autocomplete="off">
+          <button>Ask the squid 🦑</button>
+        </form>
+        <div class="chips" id="heroChips"></div>
+      </div>
+      <div class="squid-card">
+        <div class="face">🦑</div>
+        <h3>Meet Captain Kalamari</h3>
+        <p>AI shop assistant. Eight arms, zero commission.</p>
+        <div class="tiny">Prices &amp; stock come from the store, never the AI.</div>
+      </div>
+    </div>
+  </section>
+  <div class="wrap">
+    <div class="catbar" id="catbar"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<!-- ================= CHECKOUT ================= -->
+<main class="view" id="v-checkout">
+  <div class="wrap">
+    <div class="checkout">
+      <div class="agent-banner" id="agentBanner" hidden><span>🤖</span><div><b>This cart was prepared by an AI agent.</b><br><small>The agent found the products and built the cart. You review and pay. That's how merchant-controlled agentic checkout works.</small></div></div>
+      <h2 style="margin-top:0">Checkout</h2>
+      <div id="coLines"></div>
+      <div class="sum" style="margin-top:14px"><span>Subtotal</span><span id="coSub">€0.00</span></div>
+      <div class="note" id="coShip"></div>
+      <div class="row" style="margin-top:18px">
+        <button class="btn c" id="placeOrder">Place order (demo)</button>
+        <button class="btn g" onclick="go('shop')">Keep shopping</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ================= BACK OFFICE ================= -->
+<main class="view" id="v-backoffice">
+  <section class="bo-head">
+    <div class="wrap">
+      <h2>New product? <em style="font-style:normal;background:linear-gradient(transparent 58%,var(--butter) 58%)">Just take a photo.</em></h2>
+      <p>A listing in Greek, English and Italian. You review, then publish.</p>
+      <div class="vs">
+        <div><b>~30 min</b>the old way</div>
+        <div class="new"><b id="vsNew">~10 sec</b>with AI</div>
+      </div>
+    </div>
+  </section>
+  <div class="wrap bo">
+    <div class="panel">
+      <div class="drop" id="drop">
+        <div id="dropInner"><div class="big">📷</div><b>Tap to take a photo</b><br><small style="color:var(--muted)">or drop an image here</small></div>
+        <input type="file" id="file" accept="image/*,.heic,.heif" capture="environment" hidden>
+      </div>
+      <label for="hint">Note for the AI (optional)</label>
+      <textarea id="hint" rows="2" placeholder="e.g. 12mm, 10m, we sell it at €29"></textarea>
+      <button class="btn c gen" id="genBtn">✨ Generate listing</button>
+      <button class="btn g gen" id="sampleBtn" style="margin-top:8px">Use the sample product</button>
+    </div>
+    <div>
+      <div class="panel loading" id="loading"><div class="face">🦑</div><p id="loadMsg">Squinting at pixels…</p></div>
+      <div class="panel" id="boEmpty"><p style="color:var(--muted);margin:0">Your listing appears here.</p></div>
+      <div class="panel result" id="result"></div>
+    </div>
+  </div>
+</main>
+
+<!-- ================= AGENTS ================= -->
+<main class="view" id="v-agent">
+  <section class="ag-head">
+    <div class="wrap">
+      <h2>Your next customer may never see your homepage.</h2>
+      <p>The store is an <b>MCP server</b>. Any AI agent can search, compare and build a checkout. The human just pays.</p>
+    </div>
+  </section>
+  <div class="wrap ag">
+    <div class="term">
+      <div class="bar"><i></i><i></i><i></i><span>an AI agent shopping via MCP → /api/mcp</span></div>
+      <div class="prompt"><small>customer → their AI assistant</small><span id="agPrompt">Find me a handheld VHF that floats, under €200, plus two auto-inflating lifejackets. Get me a checkout link.</span></div>
+      <div id="agLog"></div>
+      <div class="row" style="margin-top:12px"><button class="btn c" id="agRun">▶ Run the agent</button><button class="btn g" id="agReset">Reset</button></div>
+      <div class="stats"><div><b id="stViews">0</b><small>homepage views</small></div><div><b id="stCalls">0</b><small>tool calls</small></div><div><b id="stTime">0.0s</b><small>time to checkout</small></div></div>
+    </div>
+    <div class="side">
+      <div class="panel">
+        <h3>🎤 Do it live on stage</h3>
+        <ol>
+          <li>Open <b>Claude</b> → Settings → Connectors → <b>Add custom connector</b></li>
+          <li>Paste this URL:</li>
+        </ol>
+        <div class="copy"><code id="mcpUrl"></code><button id="copyMcp">Copy</button></div>
+        <ol start="3">
+          <li>Ask: <i>"Using the AI AI captain! shop, kit out my 6m RIB for the Cyclades and give me a checkout link."</i></li>
+        </ol>
+      </div>
+      <div class="panel links">
+        <h3>🔌 Machine-readable store</h3>
+        <a href="/.well-known/ucp" target="_blank">/.well-known/ucp: commerce profile (illustrative)</a>
+        <a href="/api/products" target="_blank">/api/products: structured catalog (JSON)</a>
+        <a href="/api/mcp" target="_blank">/api/mcp: MCP endpoint</a>
+        <p class="note">One catalog feeds the site, the assistant and every agent.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ================= CHAT ================= -->
+<button class="fab" id="fab"><span>🦑</span>Ask Captain Kalamari</button>
+<section class="chat" id="chat" aria-label="Captain Kalamari chat">
+  <div class="chat-h"><span class="face">🦑</span><div><b>Captain Kalamari</b><small id="chatMode">AI shopping assistant</small></div><button class="x" id="chatX" aria-label="Close">✕</button></div>
+  <div class="ai-note">You're chatting with an AI. Prices come from the store.</div>
+  <div class="msgs" id="msgs"></div>
+  <div class="sugs" id="sugs"></div>
+  <form class="chat-f" id="chatForm"><input id="chatIn" placeholder="Ask in Greek, English, Italian…" autocomplete="off"><button>Send</button></form>
+</section>
+
+<!-- ================= MODAL / DRAWER ================= -->
+<div class="scrim" id="scrim"></div>
+<div class="modal" id="modal"></div>
+<aside class="drawer" id="drawer">
+  <h3>Your cart <button class="close" style="position:static" onclick="closeAll()">✕</button></h3>
+  <div class="items" id="cartItems"></div>
+  <div class="foot">
+    <div class="sum"><span>Subtotal</span><span id="cartSub">€0.00</span></div>
+    <div class="note" id="cartShip"></div>
+    <button class="btn c" style="width:100%;margin-top:12px" id="toCheckout">Checkout →</button>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------------- state ----------------
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = (n) => '€' + Number(n).toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('boaty:' + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('boaty:' + k, JSON.stringify(v)); } catch {} },
+};
+let CATS = [], BASE = [], LOCAL = store.get('local', []), CART = store.get('cart', []), FILTER = 'all', CHAT = [], LIVE = false, VIA_AGENT = false;
+const allP = () => [...LOCAL, ...BASE];
+const P = (id) => allP().find((p) => p.id === id);
+
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600); }
+
+// ---------------- boot ----------------
+(async function boot() {
+  try {
+    const [h, c] = await Promise.all([fetch('/api/health').then((r) => r.json()), fetch('/api/products').then((r) => r.json())]);
+    LIVE = h.live; CATS = c.categories; BASE = c.products;
+    $('#mode').textContent = LIVE ? '● Live AI' : '● Scripted mode';
+    $('#mode').classList.toggle('live', LIVE);
+    $('#chatMode').textContent = LIVE ? 'AI shopping assistant · live' : 'AI shopping assistant · scripted demo';
+  } catch (e) { $('#mode').textContent = 'Offline'; }
+  $('#mcpUrl').textContent = location.origin + '/api/mcp';
+  const params = new URLSearchParams(location.search);
+  if (params.get('cart')) {
+    CART = params.get('cart').split(',').map((s) => { const [id, q] = s.split(':'); return { id, qty: +q || 1 }; }).filter((l) => P(l.id));
+    VIA_AGENT = params.get('via') === 'agent';
+    saveCart();
+    history.replaceState(null, '', location.pathname + '#checkout');
+  }
+  renderCats(); renderGrid(); renderCart(); renderSugs(); route();
+})();
+
+// ---------------- routing ----------------
+function go(v) { location.hash = v; }
+window.addEventListener('hashchange', route);
+function route() {
+  const h = location.hash.slice(1) || 'shop';
+  if (h.startsWith('p/')) { show('shop'); openProduct(h.slice(2)); return; }
+  show(['shop', 'backoffice', 'agent', 'checkout'].includes(h) ? h : 'shop');
+}
+function show(v) {
+  document.querySelectorAll('.view').forEach((el) => el.classList.toggle('on', el.id === 'v-' + v));
+  document.querySelectorAll('#views button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'checkout') renderCheckout();
+  $('#fab').style.display = v === 'shop' || v === 'checkout' ? '' : 'none';
+  if (v !== 'shop' && v !== 'checkout') $('#chat').classList.remove('open');
+  window.scrollTo(0, 0);
+}
+$('#views').onclick = (e) => { const b = e.target.closest('button'); if (b) go(b.dataset.v); };
+
+// ---------------- shop ----------------
+function renderCats() {
+  $('#catbar').innerHTML = [`<button class="cat ${FILTER === 'all' ? 'on' : ''}" data-c="all">All</button>`, ...CATS.map((c) => `<button class="cat ${FILTER === c.id ? 'on' : ''}" data-c="${c.id}">${c.icon} ${esc(c.name)}</button>`)].join('');
+}
+$('#catbar').onclick = (e) => { const b = e.target.closest('.cat'); if (!b) return; FILTER = b.dataset.c; renderCats(); renderGrid(); };
+function stockLabel(p) { return p.stock <= 0 ? '<span class="stock out">Out of stock</span>' : p.stock <= 3 ? `<span class="stock low">Only ${p.stock} left</span>` : '<span class="stock ok">In stock</span>'; }
+function disc(p) { return p.compare_at && p.compare_at > p.price ? Math.round((1 - p.price / p.compare_at) * 100) : 0; }
+function renderGrid() {
+  const list = allP().filter((p) => FILTER === 'all' || p.category === FILTER);
+  $('#grid').innerHTML = list.map((p) => `
+    <article class="card" data-id="${esc(p.id)}">
+      <div class="tile ${esc(p.category)}">${esc(p.emoji || '📦')}${p.isNew ? '<span class="badge new">NEW · AI-listed</span>' : disc(p) ? `<span class="badge">−${disc(p)}%</span>` : ''}</div>
+      <div class="body">
+        <span class="brand">${esc(p.brand)}</span>
+        <h4>${esc(p.name)}</h4>
+        ${stockLabel(p)}
+        <div class="price"><b>${eur(p.price)}</b>${p.compare_at ? `<s>${eur(p.compare_at)}</s>` : ''}</div>
+        <button class="add" data-add="${esc(p.id)}" ${p.stock <= 0 ? 'disabled' : ''}>${p.stock <= 0 ? 'Sold out' : 'Add to cart'}</button>
+      </div>
+    </article>`).join('') || '<div class="empty">Nothing here yet.</div>';
+}
+$('#grid').onclick = (e) => {
+  const a = e.target.closest('[data-add]'); if (a) { e.stopPropagation(); addToCart(a.dataset.add); return; }
+  const c = e.target.closest('.card'); if (c) openProduct(c.dataset.id);
+};
+function openProduct(id) {
+  const p = P(id); if (!p) return;
+  const specs = Object.entries(p.specs || {}).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('');
+  $('#modal').innerHTML = `<button class="close" onclick="closeAll()">✕</button>
+    <div class="pd"><div class="tile ${esc(p.category)}">${esc(p.emoji || '📦')}</div>
+    <div class="info"><span class="brand">${esc(p.brand)} · ${esc(p.sku || '')}</span><h2>${esc(p.name)}</h2><p class="el">🇬🇷 ${esc(p.name_el || '')}</p>
+    <p style="margin:0">${esc(p.short)}</p>${p.description ? `<p style="font-size:14px;color:var(--muted)">${esc(p.description)}</p>` : ''}
+    <table class="specs">${specs}</table>
+    <div class="price" style="padding:0 0 10px"><b style="font-size:24px">${eur(p.price)}</b>${p.compare_at ? `<s>${eur(p.compare_at)}</s>` : ''} ${stockLabel(p)}</div>
+    <div class="row"><button class="btn c" ${p.stock <= 0 ? 'disabled' : ''} onclick="addToCart('${esc(p.id)}');closeAll()">Add to cart</button>
+    <button class="btn g" onclick="closeAll();askSquid('Tell me about the ${esc(p.name).replace(/'/g, '')}. Is it right for a small RIB?')">🦑 Ask about this</button></div></div></div>`;
+  $('#modal').classList.add('on'); $('#scrim').classList.add('on');
+}
+function closeAll() { $('#modal').classList.remove('on'); $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); if (location.hash.startsWith('#p/')) history.replaceState(null, '', '#shop'); }
+$('#scrim').onclick = closeAll;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
+
+// ---------------- cart ----------------
+function saveCart() { store.set('cart', CART); renderCart(); }
+function addToCart(id, qty = 1, quiet) {
+  const p = P(id); if (!p || p.stock <= 0) return;
+  const l = CART.find((x) => x.id === id); l ? (l.qty += qty) : CART.push({ id, qty });
+  saveCart(); if (!quiet) toast(`${p.emoji || '📦'} Added: ${p.name}`);
+}
+function setQty(id, d) { const l = CART.find((x) => x.id === id); if (!l) return; l.qty += d; if (l.qty <= 0) CART = CART.filter((x) => x.id !== id); saveCart(); if (location.hash === '#checkout') renderCheckout(); }
+function subtotal() { return Math.round(CART.reduce((s, l) => s + (P(l.id)?.price || 0) * l.qty, 0) * 100) / 100; }
+function shipNote(s) { return s >= 150 ? '🚚 Free shipping on the mainland (islands +€6).' : `🚚 Add ${eur(150 - s)} more for free mainland shipping.`; }
+function renderCart() {
+  $('#cartN').textContent = CART.reduce((s, l) => s + l.qty, 0);
+  $('#cartItems').innerHTML = CART.length ? CART.map((l) => { const p = P(l.id); if (!p) return ''; return `<div class="cl"><span class="e">${esc(p.emoji)}</span><div class="t"><b>${esc(p.name)}</b><br><small>${eur(p.price)}</small></div><div class="qty"><button onclick="setQty('${esc(p.id)}',-1)">−</button>${l.qty}<button onclick="setQty('${esc(p.id)}',1)">+</button></div></div>`; }).join('') : '<p class="note">Your cart is emptier than a marina in January.</p>';
+  const s = subtotal(); $('#cartSub').textContent = eur(s); $('#cartShip').textContent = CART.length ? shipNote(s) : '';
+}
+$('#cartBtn').onclick = () => { $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); };
+$('#toCheckout').onclick = () => { closeAll(); if (CART.length) go('checkout'); };
+function renderCheckout() {
+  $('#agentBanner').hidden = !VIA_AGENT;
+  $('#coLines').innerHTML = CART.length ? CART.map((l) => { const p = P(l.id); if (!p) return ''; return `<div class="cl"><span class="e">${esc(p.emoji)}</span><div class="t"><b>${esc(p.name)}</b><br><small>${esc(p.brand)} · ${eur(p.price)}</small></div><div class="qty"><button onclick="setQty('${esc(p.id)}',-1)">−</button>${l.qty}<button onclick="setQty('${esc(p.id)}',1)">+</button></div><b style="min-width:80px;text-align:right">${eur(p.price * l.qty)}</b></div>`; }).join('') : '<p class="note">Cart is empty.</p>';
+  const s = subtotal(); $('#coSub').textContent = eur(s); $('#coShip').textContent = CART.length ? shipNote(s) : '';
+}
+$('#placeOrder').onclick = () => { if (!CART.length) return; toast('🎉 Order "placed"! Kidding, this is a demo. No squids were charged.'); CART = []; VIA_AGENT = false; saveCart(); renderCheckout(); };
+
+// ---------------- chat ----------------
+const SUGS = [
+  '6m RIB, Cyclades in August — what safety kit do I need?',
+  'Θέλω σωσίβιο για το μωρό μου',
+  'Do you ship flares to Naxos?',
+  'Cerco un VHF portatile che galleggia',
+];
+function renderSugs() {
+  $('#heroChips').innerHTML = SUGS.map((s) => `<button class="chip" type="button">${esc(s)}</button>`).join('');
+  $('#sugs').innerHTML = SUGS.map((s) => `<button class="sug" type="button">${esc(s)}</button>`).join('');
+}
+$('#heroChips').onclick = (e) => { const b = e.target.closest('.chip'); if (b) askSquid(b.textContent); };
+$('#sugs').onclick = (e) => { const b = e.target.closest('.sug'); if (b) askSquid(b.textContent); };
+$('#heroAsk').onsubmit = (e) => { e.preventDefault(); const q = $('#heroQ').value.trim(); if (q) { $('#heroQ').value = ''; askSquid(q); } };
+$('#fab').onclick = () => openChat();
+$('#chatX').onclick = () => $('#chat').classList.remove('open');
+$('#chatForm').onsubmit = (e) => { e.preventDefault(); const q = $('#chatIn').value.trim(); if (q) { $('#chatIn').value = ''; askSquid(q); } };
+function openChat() {
+  $('#chat').classList.add('open');
+  if (!$('#msgs').children.length) addMsg('a', "Ahoy! I'm Captain Kalamari 🦑, the store's AI assistant. Tell me about your boat and your plans and I'll kit you out. I speak Greek, English and Italian, and I'm learning fish.");
+  setTimeout(() => $('#chatIn').focus(), 200);
+}
+function addMsg(role, text, warn) {
+  const d = document.createElement('div'); d.className = 'm ' + role; d.textContent = text;
+  if (warn) { const w = document.createElement('span'); w.className = 'warn'; w.textContent = warn; d.appendChild(w); }
+  $('#msgs').appendChild(d); scrollChat(); return d;
+}
+function addHTML(html) { const t = document.createElement('div'); t.innerHTML = html; const el = t.firstElementChild; $('#msgs').appendChild(el); scrollChat(); return el; }
+function scrollChat() { const m = $('#msgs'); m.scrollTop = m.scrollHeight; }
+async function askSquid(q) {
+  openChat(); $('#sugs').style.display = 'none';
+  addMsg('u', q); CHAT.push({ role: 'user', content: q });
+  const typing = addHTML('<div class="m a typing"><span></span><span></span><span></span></div>');
+  try {
+    const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: CHAT, extraProducts: LOCAL }) });
+    const d = await r.json(); typing.remove();
+    if (d.error) throw new Error(d.error);
+    addMsg('a', d.reply || '…', d.warning); CHAT.push({ role: 'assistant', content: d.reply || '…' });
+    (d.products || []).forEach((p) => addHTML(miniCard(p)));
+    if (d.proposal && d.proposal.lines?.length) addHTML(proposalCard(d.proposal));
+    if (d.trace?.length) addHTML(`<details class="trace"><summary>Under the hood: ${d.trace.length} tool call${d.trace.length > 1 ? 's' : ''} · ${d.mode === 'live' ? 'live ' + esc(d.model || '') : 'scripted'}</summary><ol>${d.trace.map((t) => `<li><b>${esc(t.tool)}</b>(${esc(JSON.stringify(t.input))})<br>→ ${esc(t.output.slice(0, 180))}</li>`).join('')}</ol></details>`);
+  } catch (e) {
+    typing.remove(); addMsg('a', "Glub glub, I lost signal. 🦑 Try again in a sec?", String(e.message || e));
+  }
+}
+function miniCard(p) {
+  const full = P(p.id) || p;
+  return `<div class="mini" onclick="openProduct('${esc(p.id)}')"><span class="e tile ${esc(full.category)}">${esc(full.emoji || '📦')}</span><span class="t"><b>${esc(p.name)}</b><small>${esc(p.brand)} · ${p.stock > 0 ? 'in stock' : 'out of stock'}</small></span><span class="p">${eur(p.price)}</span>${p.stock > 0 ? `<button onclick="event.stopPropagation();addToCart('${esc(p.id)}')">+</button>` : ''}</div>`;
+}
+function proposalCard(pr) {
+  const items = JSON.stringify(pr.lines.map((l) => ({ id: l.id, qty: l.qty }))).replace(/"/g, '&quot;');
+  return `<div class="proposal"><h5>🧰 ${esc(pr.title)}</h5>${pr.lines.map((l) => `<div class="ln"><span>${esc(l.emoji || '')} ${l.qty}× ${esc(l.name)}</span><span>${eur(l.line_total)}</span></div>`).join('')}
+    <div class="tot"><span>Total</span><span>${eur(pr.subtotal)}</span></div><div class="src">✓ Calculated by the store from live prices, not by the AI</div>
+    ${pr.problems?.length ? `<div class="prob">⚠ ${esc(pr.problems.join(' · '))}</div>` : ''}
+    <button onclick='addBundle(${items})'>Add bundle to cart</button></div>`;
+}
+function addBundle(items) { items.forEach((i) => addToCart(i.id, i.qty, true)); toast(`🧰 Bundle added: ${items.length} items`); }
+
+// ---------------- back office ----------------
+let IMG = null, LISTING = null, LANG = 'el';
+const LOAD_MSGS = ['Squinting at pixels…', 'Identifying the thing…', 'Writing in Greek… Γράφω…', 'Scrivendo in italiano…', 'Optimising for Google (and for AI agents)…', 'Asking myself what I don\'t know…'];
+$('#drop').onclick = () => $('#file').click();
+$('#drop').ondragover = (e) => { e.preventDefault(); $('#drop').classList.add('over'); };
+$('#drop').ondragleave = () => $('#drop').classList.remove('over');
+$('#drop').ondrop = (e) => { e.preventDefault(); $('#drop').classList.remove('over'); if (e.dataTransfer.files[0]) loadImage(e.dataTransfer.files[0]); };
+$('#file').onchange = (e) => { if (e.target.files[0]) loadImage(e.target.files[0]); };
+const isHeic = (f) => /heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name || '');
+function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+async function toDecodable(f) {
+  if (!isHeic(f)) return f;
+  try { if (await createImageBitmap(f)) return f; } catch {} // Safari decodes HEIC natively
+  toast('🔄 Converting iPhone HEIC photo…');
+  if (!window.heic2any) await loadScript('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');
+  const out = await window.heic2any({ blob: f, toType: 'image/jpeg', quality: 0.9 });
+  return Array.isArray(out) ? out[0] : out;
+}
+async function loadImage(f) {
+  let file;
+  try { file = await toDecodable(f); } catch { toast('😬 Couldn\'t read that HEIC photo. Try Safari, or save it as JPEG.'); return; }
+  const img = new Image(); const url = URL.createObjectURL(file);
+  img.onerror = () => { URL.revokeObjectURL(url); toast('😬 This browser can\'t open that image format. Try a JPEG or PNG.'); };
+  img.onload = () => {
+    const max = 1024, s = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    IMG = c.toDataURL('image/jpeg', 0.85);
+    $('#dropInner').innerHTML = `<img src="${IMG}" alt="Uploaded product photo">`;
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+}
+$('#genBtn').onclick = () => generate(IMG);
+$('#sampleBtn').onclick = () => { IMG = null; $('#dropInner').innerHTML = '<div class="big">🪢</div><b>Sample: braided mooring line</b>'; generate(null); };
+async function generate(image) {
+  if (!image && LIVE && event?.target?.id === 'genBtn') { toast('📷 Take or drop a photo first (or use the sample)'); return; }
+  $('#boEmpty').style.display = 'none'; $('#result').classList.remove('on'); $('#loading').classList.add('on');
+  let i = 0; const iv = setInterval(() => { $('#loadMsg').textContent = LOAD_MSGS[++i % LOAD_MSGS.length]; }, 1300);
+  const t0 = performance.now();
+  try {
+    const [r] = await Promise.all([
+      fetch('/api/listing', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ image, hint: $('#hint').value }) }).then((r) => r.json()),
+      new Promise((ok) => setTimeout(ok, image ? 0 : 2200)), // scripted mode: a short "thinking" pause
+    ]);
+    const secs = ((performance.now() - t0) / 1000).toFixed(1);
+    LISTING = r.listing; LANG = 'el';
+    renderListing(secs, r);
+  } catch (e) { toast('Listing failed: ' + e.message); $('#boEmpty').style.display = ''; }
+  finally { clearInterval(iv); $('#loading').classList.remove('on'); }
+}
+function renderListing(secs, r) {
+  const L = LISTING; const cat = CATS.find((c) => c.id === L.category);
+  const suggested = Math.round(((L.price_suggestion_eur?.low || 10) + (L.price_suggestion_eur?.high || 20)) / 2);
+  $('#vsNew').textContent = secs + ' sec';
+  $('#result').innerHTML = `
+    <div class="res-top"><span class="e">${esc(L.emoji)}</span><div><span class="brand">${esc(cat?.name || L.category)} · ${esc(L.brand)} · confidence: ${esc(L.confidence)}</span><br><b style="font-size:18px">${esc(L.name_en)}</b></div><span class="timer">⏱ ${secs}s · ${r.mode === 'live' ? 'live AI' : 'scripted'}</span></div>
+    ${r.warning ? `<p class="note" style="color:var(--coral-d)">${esc(r.warning)}</p>` : ''}
+    <div class="tabs" id="langTabs"><button data-l="el">🇬🇷 Ελληνικά</button><button data-l="en">🇬🇧 English</button><button data-l="it">🇮🇹 Italiano</button></div>
+    <div class="langbox" id="langBox"></div>
+    <div class="cols">
+      <div><div class="h4">Specs</div><table class="specs" style="margin:0">${(L.specs || []).map((s) => `<tr><td>${esc(s.label)}</td><td>${esc(s.value)}<span class="src ${esc(s.source)}">${esc(s.source)}</span></td></tr>`).join('')}</table>
+        <div class="h4" style="margin-top:14px">Tags</div><div class="tags">${(L.tags || []).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+        <div class="h4" style="margin-top:14px">Alt text (accessibility)</div><p class="note" style="margin:0">${esc(L.alt_text)}</p></div>
+      <div><div class="h4">Google preview</div><div class="serp"><div class="u">aiaicaptain.gr › ${esc(L.category)}</div><div class="h">${esc(L.seo_title)}</div><div class="d">${esc(L.seo_description)}</div></div>
+        <div class="qs" style="margin-top:14px"><h4>🤔 The AI couldn't tell from the photo:</h4><ul>${(L.questions_for_owner || []).map((q) => `<li>${esc(q)}</li>`).join('')}</ul></div></div>
+    </div>
+    <div class="publish">
+      <div><label>Price (€): AI suggests ${eur(L.price_suggestion_eur?.low || 0)}–${eur(L.price_suggestion_eur?.high || 0)}</label><input type="number" id="pubPrice" value="${suggested}" step="0.5" min="0"><small class="note">${esc(L.price_suggestion_eur?.rationale || '')}</small></div>
+      <div><label>Stock</label><input type="number" id="pubStock" value="10" min="0"></div>
+      <button class="btn c" id="pubBtn">🚀 Publish to shop</button>
+    </div>`;
+  $('#result').classList.add('on');
+  renderLang();
+  $('#langTabs').onclick = (e) => { const b = e.target.closest('button'); if (b) { LANG = b.dataset.l; renderLang(); } };
+  $('#pubBtn').onclick = publish;
+}
+function renderLang() {
+  const L = LISTING;
+  document.querySelectorAll('#langTabs button').forEach((b) => b.classList.toggle('on', b.dataset.l === LANG));
+  $('#langBox').innerHTML = `<h3>${esc(L['name_' + LANG])}</h3>${LANG === 'en' ? `<p style="color:var(--muted);margin-bottom:6px"><i>${esc(L.short_en)}</i></p>` : ''}<p>${esc(L['description_' + LANG])}</p>`;
+}
+function publish() {
+  const L = LISTING; const price = parseFloat($('#pubPrice').value) || 0; const stock = parseInt($('#pubStock').value, 10) || 0;
+  const id = 'new-' + (L.name_en || 'item').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '-' + Date.now().toString(36).slice(-4);
+  const specs = Object.fromEntries((L.specs || []).map((s) => [s.label, s.value]));
+  LOCAL.unshift({ id, sku: 'BMS-NEW', category: L.category, brand: L.brand, name: L.name_en, name_el: L.name_el, price, compare_at: null, stock, emoji: L.emoji, short: L.short_en, description: L.description_en, specs, tags: L.tags || [], isNew: true });
+  store.set('local', LOCAL);
+  FILTER = 'all'; renderCats(); renderGrid(); go('shop');
+  toast('🚀 Published! It\'s live in the shop, and Captain Kalamari already knows about it.');
+  setTimeout(() => document.querySelector('.card')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+}
+
+// ---------------- agent replay ----------------
+let rpcId = 0, calls = 0;
+async function rpc(method, params) {
+  const r = await fetch('/api/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++rpcId, method, params }) });
+  return r.json();
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function logStep(say, method, params, result) {
+  const el = document.createElement('div'); el.className = 'step';
+  const short = JSON.stringify(result, null, 1); 
+  el.innerHTML = `<div class="say">${say}</div>${method ? `<div><span class="k">→ ${esc(method)}</span> ${esc(params ? JSON.stringify(params) : '')}</div><pre>${esc(short.length > 900 ? short.slice(0, 900) + '\n…' : short)}</pre>` : ''}`;
+  $('#agLog').appendChild(el); el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+$('#agReset').onclick = () => { $('#agLog').innerHTML = ''; calls = 0; $('#stCalls').textContent = 0; $('#stTime').textContent = '0.0s'; $('#agRun').disabled = false; };
+$('#agRun').onclick = async () => {
+  $('#agReset').click(); $('#agRun').disabled = true;
+  const t0 = performance.now(); const tick = setInterval(() => { $('#stTime').textContent = ((performance.now() - t0) / 1000).toFixed(1) + 's'; }, 100);
+  const call = async (say, name, args) => { await sleep(650); const r = await rpc('tools/call', { name, arguments: args }); $('#stCalls').textContent = ++calls; const sc = r.result?.structuredContent; logStep(say, 'tools/call ' + name, args, sc); return sc; };
+  try {
+    await sleep(300);
+    const init = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'demo-agent', version: '1.0' } });
+    logStep('🤝 Connecting to the store…', 'initialize', null, init.result?.serverInfo);
+    await sleep(500);
+    const tl = await rpc('tools/list', {});
+    logStep('🧰 What can this store do?', 'tools/list', null, tl.result?.tools?.map((t) => t.name));
+    const vhf = await call('🔎 Looking for floating handheld radios under €200…', 'search_products', { query: 'handheld vhf floating', max_price: 200, in_stock_only: true });
+    const pick = vhf.results.find((p) => /handheld/i.test(p.name)) || vhf.results[0];
+    const det = await call(`📋 Checking specs of the ${esc(pick.name)}…`, 'get_product', { id: pick.id });
+    logStep(`✅ It floats (${esc(det.product.specs.Floats)}), ${esc(det.product.specs.Waterproof)}, ${eur(det.product.price)}. Matches the brief.`);
+    const lj = await call('🔎 Now auto-inflating lifejackets…', 'search_products', { query: 'lifejacket inflatable adult', in_stock_only: true });
+    const ljPick = lj.results.find((p) => /Airbag Smart 150N Auto/i.test(p.name)) || lj.results[0];
+    logStep(`💡 Best value: ${esc(ljPick.name)} at ${eur(ljPick.price)} each.`);
+    const co = await call('🛒 Creating a checkout for the human to confirm…', 'create_checkout', { items: [{ id: pick.id, qty: 1 }, { id: ljPick.id, qty: 2 }] });
+    clearInterval(tick);
+    const el = document.createElement('div'); el.className = 'final';
+    el.innerHTML = `🤖 <b>Done.</b> I found a ${esc(pick.name)} and 2× ${esc(ljPick.name)}. The store says the total is <b>${eur(co.subtotal)}</b>.<br><a href="${esc(co.checkout_url.replace(/^https?:\/\/[^/]+/, location.origin))}">Review &amp; pay on AI AI captain! →</a>`;
+    $('#agLog').appendChild(el); el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (e) { clearInterval(tick); logStep('⚠️ Agent hit a reef: ' + esc(e.message)); }
+  $('#agRun').disabled = false;
+};
+$('#copyMcp').onclick = async () => { try { await navigator.clipboard.writeText($('#mcpUrl').textContent); toast('📋 MCP URL copied'); } catch { toast('Copy failed, select the text manually'); } };
+</script>
+<script src="/render.js"></script>
+<script src="/classic.js"></script>
+</body>
+</html>

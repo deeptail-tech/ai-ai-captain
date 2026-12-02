@@ -1,0 +1,13 @@
+{
+  "name": "ai-ai-captain",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deep Tail Tech demo: AI AI captain!, an AI-native e-shop with headless Shopify (shop assistant, photo-to-listing, MCP server).",
+  "scripts": {
+    "dev": "node dev-server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -58,4 +58,8 @@ node dev-server.mjs                                  # scripted mode, built-in c
 ANTHROPIC_API_KEY=... node dev-server.mjs            # live AI
 ```
 
-No dependencies and no build step. Deploy by importing the repo in Vercel (output directory `public`).
+No dependencies and no build step.
+
+## Deploys
+
+The Vercel project is connected to this repository: every push to `main` deploys to production automatically. Environment variables live in Vercel, never in the repo.

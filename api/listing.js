@@ -57,7 +57,6 @@ export default async function handler(req, res) {
       max_tokens: 3000,
       timeoutMs,
       tools: [LISTING_TOOL],
-      tool_choice: { type: 'tool', name: LISTING_TOOL.name }, // always answer with the structured listing
       messages: [{
         role: 'user',
         content: [

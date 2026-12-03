@@ -64,12 +64,14 @@ async function liveChat(history, extra, origin) {
   const trace = [];
   let proposal = null;
   let showIds = [];
+  const usage = { calls: 0, input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0 };
   for (let i = 0; i < 7; i++) {
     const r = await callClaude({ system: SYSTEM, messages, tools, max_tokens: 1000 });
+    usage.calls++; for (const k of ['input_tokens', 'output_tokens', 'cache_read_input_tokens']) usage[k] += r.usage?.[k] || 0;
     const toolUses = r.content.filter((b) => b.type === 'tool_use');
     if (r.stop_reason !== 'tool_use' || !toolUses.length) {
       const reply = r.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
-      return { mode: 'live', model: MODEL, reply, proposal, products: cards(showIds, extra), trace };
+      return { mode: 'live', model: MODEL, reply, proposal, products: cards(showIds, extra), trace, usage };
     }
     messages.push({ role: 'assistant', content: r.content });
     const results = [];

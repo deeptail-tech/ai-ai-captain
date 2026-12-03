@@ -76,7 +76,7 @@ export default async function handler(req, res) {
     // One retry if the first answer was unusable and there is still time in the 60 s function budget.
     if (!listing && Date.now() - started < 35000) { last = await ask(75000); listing = extract(last); }
     if (!listing) { console.error('listing failed', last.stop_reason, JSON.stringify(last.content).slice(0, 500)); throw new Error(`No listing returned, stop: ${last.stop_reason}`); }
-    return send(res, 200, { mode: 'live', model: MODEL, listing: { ...SAMPLE_SHAPE, ...listing } });
+    return send(res, 200, { mode: 'live', model: MODEL, usage: last.usage, listing: { ...SAMPLE_SHAPE, ...listing } });
   } catch (e) {
     return send(res, 200, { mode: 'scripted', listing: SAMPLE, warning: `Live AI unavailable (${e.message.slice(0, 120)}). Showing the sample listing.` });
   }
